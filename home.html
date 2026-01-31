@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Bulletin Board{% endblock %}
+
+{% block content %}
+<div class="text-center mb-5">
+    <h1 style="color: #00171f; font-size: 5rem; font-weight: bold; margin-bottom: 10px;">Bulletin Board</h1>
+    <div style="background-color: #ffffff; border: 1px solid #ffffff; padding: 15px; border-radius: 15px; display: inline-block; max-width: 80%;">
+        <p style="color: #00171f; font-size: 1.2rem; margin-bottom: 0;">
+            Welcome to V-Opportunities! Post volunteer events below!
+        </p>
+    </div>
+</div>
+
+<div class="mb-5 mx-auto" style="max-width: 800px;">
+    <form method="POST" class="p-4 shadow-sm" style="background-color: #003459; border: 1px solid #00171f; border-radius: 10px;">
+
+        <input type="text" name="title" class="form-control mb-3" placeholder="Opportunity Title" required
+               style="border: 2px solid #ffffff; border-radius: 10px; font-family: Cambria;">
+
+        <textarea name="content" class="form-control mb-3" placeholder="Describe the opportunity..." rows="3" required
+                  style="border: 2px solid #ffffff; border-radius: 10px; font-family: Cambria;"></textarea>
+
+        <input type="text" name="location" class="form-control mb-4"
+               placeholder="Location (City, State or Address)" required
+               style="border: 2px solid #ffffff; border-radius: 10px; font-family: Cambria;">
+
+        <button type="submit" class="btn btn-block"
+                style="background-color: #007ea7; color: #ffffff; font-weight: bold; font-size: 1.2rem; border-radius: 10px;">
+            Post to Board
+        </button>
+    </form>
+</div>
+
+
+<div class="posts-container mx-auto" style="max-width: 800px;">
+    {% for post in posts %}
+    <div class="post-item shadow p-4 mb-4"
+         style="background-color: #003459; border: 1px solid #00171f; border-radius: 10px;">
+
+        <div class="d-flex justify-content-between align-items-start mb-2">
+            <h2 style="color: #ffffff; font-family: Cambria; font-weight: bold;">
+                {{ post.title }}
+            </h2>
+
+            {% if post.user_id == user.id %}
+            <button class="btn-delete-post delete-post"
+                    data-id="{{ post.id }}"
+                    style="background-color: #9b1c1c; color: #ffffff; border: none; border-radius: 6px;">
+                Delete
+            </button>
+            {% endif %}
+        </div>
+
+        <p style="color: #ffffff; font-family: Cambria;">
+            {{ post.content }}
+        </p>
+
+        {% if post.location %}
+        <p style="color: #cce6f4; font-style: italic; margin-bottom: 5px;">
+            📍 {{ post.location }}
+        </p>
+        {% endif %}
+
+        <div class="post-meta">
+            <small style="color: #cce6f4;">
+                Posted by {{ post.author.first_name }} on {{ post.date.strftime('%Y-%m-%d') }}
+            </small>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}
+
+{% block javascript %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.btn-delete-post').forEach(button => {
+        button.addEventListener('click', () => {
+            const postId = button.getAttribute('data-id');
+
+            fetch('/delete-post', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ postId: postId })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    // Remove the post card from the DOM
+                    const postCard = button.closest('.post-item');
+                    postCard.remove();
+                } else {
+                    alert('Failed to delete post.');
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Error deleting post.');
+            });
+        });
+    });
+});
+</script>
+{% endblock %}
